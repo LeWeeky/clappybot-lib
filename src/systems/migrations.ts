@@ -72,27 +72,29 @@ export default class Migrations {
 
   async checkup() {
     let found = false;
+
     console.log("Checking for pending migrations...");
+
     MigrationsTable.use(this._database);
-    const last_migrations = await MigrationsTable.all();
+
+    const executedMigrations = await MigrationsTable.all();
+    const executed = new Set(
+      executedMigrations.map(
+        (migration) => `${migration.target}:${migration.version}`
+      )
+    );
 
     for (const [target, migrations] of Object.entries(this._migrations)) {
-      const newest_migration = migrations[migrations.length - 1];
-      const last_migration = last_migrations.find((m) => m.target === target);
+      for (const migration of migrations) {
+        const id = `${target}:${migration.version}`;
 
-      if (!last_migration) {
-        this._warn(target);
-        found = true;
-        continue;
-      }
-      if (
-        newest_migration.version > last_migration.version
-      ) {
-        this._warn(target);
-        found = true;
-        continue;
+        if (!executed.has(id)) {
+          this._warn(target, id);
+          found = true;
+        }
       }
     }
+
     return found;
   }
 
@@ -157,10 +159,10 @@ export default class Migrations {
     return count;
   }
 
-  private _warn(target: string) {
+  private _warn(target: string, id: string) {
     console.warn(
       chalk.yellow(
-        `You have pending migrations for target ${target}`,
+        `You have pending migrations for target ${target}: ${id}.`,
       ));
   }
 }
