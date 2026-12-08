@@ -6,6 +6,6 @@ dist
 db
 *.tgz
 .env
-migrations
+./migrations
 tests
 TODO.md

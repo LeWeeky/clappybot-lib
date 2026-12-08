@@ -30,11 +30,11 @@ export const migrateCommand = new Command()
   .description("Run database migrations")
   .option(
     "-b, --rollback <target>",
-    "Rollback the last migration(s) for the specified target",
+    "rollback the last migration(s) for the specified target",
   )
   .option(
     "-s, --steps <number>",
-    "Set the number of steps to rollback (default: 1)",
+    "set the number of steps to rollback",
     "1",
   )
   /**
@@ -50,7 +50,8 @@ export const migrateCommand = new Command()
             "Invalid rollback steps number. It must be a non-negative integer.",
           ),
         );
-        process.exit(1);
+        process.exitCode = 1;
+        return
       }
       console.log(chalk.blue("Cancelling database migrations..."));
       const database = getDriver();
