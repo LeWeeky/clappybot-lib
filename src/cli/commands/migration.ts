@@ -4,6 +4,22 @@ import fs from "node:fs";
 import path from "node:path";
 import baseTemplate from "../templates/migrations/base.js";
 
+const createMigration = (target: string, name: string, migrationsPath: string) => {
+  const className = toPascalCase(name);
+  const timestamp = Date.now();
+  const content = baseTemplate
+    .replace("{{className}}", className)
+    .replace("{{target}}", target);
+  const directory = path.resolve(migrationsPath);
+  const filename = `${timestamp}_${toSnakeCase(className)}.js`;
+  const filepath = path.join(directory, filename);
+
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(filepath, content, "utf8");
+
+  console.log(chalk.green(`Created migration: ${filename}`));
+}
+
 const validateTargetName = (name: string) => {
   const trimmed = name.trim().toLowerCase();
   const regex = /^[a-z]+$/;
@@ -54,6 +70,11 @@ const validateMigrationName = (name: string) => {
     return null;
   }
 
+  if (!/^[a-zA-Z]+$/.test(trimmed.charAt(0))) {
+    console.error(chalk.red("Migration name must start with a letter."));
+    return null;
+  }
+
   return trimmed;
 };
 
@@ -82,19 +103,20 @@ export const migrationCommand = new Command()
       process.exitCode = 1;
       return
     }
-    const className = toPascalCase(validatedName);
-    const timestamp = Date.now();
 
-    const content = baseTemplate
-      .replace("{{className}}", className)
-      .replace("{{target}}", validatedTarget);
-
-    const directory = path.resolve("migrations");
-    const filename = `${timestamp}_${toSnakeCase(className)}.js`;
-    const filepath = path.join(directory, filename);
-
-    fs.mkdirSync(directory, { recursive: true });
-    fs.writeFileSync(filepath, content, "utf8");
-
-    console.log(chalk.green(`Created migration: ${filename}`));
+    const modulesDirectory = path.resolve("sources/modules");
+    if (!fs.existsSync(modulesDirectory)) {
+      console.error(chalk.red(`Modules directory does not exist: ${modulesDirectory}`));
+      process.exitCode = 1;
+      return;
+    }
+    const modulePath = path.join(modulesDirectory, validatedTarget);
+    if (!fs.existsSync(modulePath) || !fs.statSync(modulePath).isDirectory()) {
+      console.error(chalk.red(`${validatedTarget} is not a module, migration will be created in the migrations folder.`));
+      const migrationsPath = path.resolve("migrations");
+      createMigration(validatedTarget, validatedName, migrationsPath);
+    } else {
+      const migrationsPath = path.join(modulePath, "migrations");
+      createMigration(validatedTarget, validatedName, migrationsPath);
+    }
   });

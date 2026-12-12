@@ -23,6 +23,12 @@ import AMigration from "../libraries/drivers/AMigration.js";
 import chalk from "chalk";
 import { importFile } from "../libraries/import_file.js";
 
+const config = {
+  title: "migrations",
+  description: undefined,
+  folder: "migrations",
+};
+
 export default class Migrations {
   _migrations: {
     [key: string]: { version: string; migration: typeof AMigration }[];
@@ -32,6 +38,42 @@ export default class Migrations {
   constructor(database: ADriver) {
     this._migrations = {};
     this._database = database;
+  }
+
+  async import(fileName: string, migrationPath: string) {
+    if (fileName.endsWith(".js") || fileName.endsWith(".ts")) {
+      const version = fileName.split("_")[0];
+      const migration = (await importFile(migrationPath))
+        .default as typeof AMigration;
+
+      if (!this._migrations[migration.target])
+        this._migrations[migration.target] = [];
+      this._migrations[migration.target].push({ version, migration });
+      return true;
+    }
+    return false;
+  }
+
+  private async _loadModuleMigrations() {
+    let count = 0;
+    for (const module of readdirSync("./sources/modules")) {
+      if (
+        !module.startsWith(".") &&
+        statSync(`./sources/modules/${module}`).isDirectory()
+      ) {
+        for (const fileName of readdirSync(`./sources/modules/${module}`)) {
+          if (fileName == config.folder) {
+            const migrationsPath = `${process.cwd()}/sources/modules/${module}/${config.folder}`;
+            for (const fileName of readdirSync(migrationsPath)) {
+              if (await this.import(fileName, `${migrationsPath}/${fileName}`))
+                count++;
+            }
+            break;
+          }
+        }
+      }
+    }
+    return count;
   }
 
   /**
@@ -53,17 +95,12 @@ export default class Migrations {
         !migration_file.startsWith(".") &&
         statSync(`./migrations/${migration_file}`).isFile()
       ) {
-        const file_path = `${process.cwd()}/migrations/${migration_file}`;
-        const version = migration_file.split("_")[0];
-        const migration = (await importFile(file_path))
-          .default as typeof AMigration;
-
-        if (!this._migrations[migration.target])
-          this._migrations[migration.target] = [];
-        this._migrations[migration.target].push({ version, migration });
-        count++;
+        const migrationPath = `${process.cwd()}/migrations/${migration_file}`;
+       if (await this.import(migration_file, migrationPath))
+          count++;
       }
     }
+    count += await this._loadModuleMigrations();
     console.log(
       `${count} "Migration" ${count === 1 ? "has" : "have"} been loaded.`,
     );

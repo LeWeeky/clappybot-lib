@@ -60,7 +60,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
 
   async #load_dir(path: string) {
     for (const file_name of readdirSync(path)) {
-      if (file_name.endsWith(".js")) {
+      if (file_name.endsWith(".js") || file_name.endsWith(".ts")) {
         const file_path = `${path}/${file_name}`;
         const file = await importFile(file_path);
         const command = file.default ? file.default : file;
