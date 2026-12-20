@@ -16,13 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { system } from "../systems/system.js";
-
 export const name = "channelDelete";
+
 /**
  * 
+ * @param {import("../main.js").ClappyBot} clappybot  
  * @param {import("discord.js").GuildChannel} channel 
  */
-export async function listen(channel) {
-  system.channelsDelete.scan(channel);
+export async function listen(clappybot, channel) {
+  clappybot.system.channelsDelete.scan(channel);
 }

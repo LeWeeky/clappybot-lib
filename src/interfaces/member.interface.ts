@@ -1,4 +1,5 @@
 import type { GuildMember } from "discord.js"
+import type { ContextProps } from "./context.interface.js"
 
 export interface MemberProps {
     conditions?: Function[],
@@ -13,5 +14,5 @@ export interface MemberUpdateProps {
     dm?: boolean,
     any_guild?: boolean,
     allow_bots?: boolean,
-    parse: (old_member: GuildMember, new_member: GuildMember) => Promise<void>
+    parse: (old_member: GuildMember, new_member: GuildMember, context: ContextProps) => Promise<void>
 }

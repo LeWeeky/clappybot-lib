@@ -16,14 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { system } from "../systems/system.js";
-
 export const name = "messageDelete";
 /**
- *
+ * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import('discord.js').Message} message
  * @returns
  */
-export async function listen(message) {
-  system.messageDelete.scan(message);
+export async function listen(clappybot, message) {
+  clappybot.system.messageDelete.scan(message);
 }

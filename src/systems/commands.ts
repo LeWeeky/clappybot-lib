@@ -21,7 +21,7 @@ import { ChannelType, ChatInputCommandInteraction, Message, type Channel } from 
 import SlashCommands from "./interactions/slashCmd.js";
 import { AAction, AActions } from "./abstracts/actions.js";
 import { importFile } from "../libraries/import_file.js";
-import { clappybot } from "../main.js";
+import { ClappyBot } from "../main.js";
 import type { CommandProps } from "../interfaces/command.interface.js";
 
 const config = {
@@ -37,8 +37,8 @@ const config = {
 export class Commands extends AActions<CommandProps, Command, typeof Command> {
   commands_builder: SlashCommands;
 
-  constructor() {
-    super(Command, config);
+  constructor(clappybot: ClappyBot) {
+    super(Command, config, clappybot);
     this.commands_builder = new SlashCommands();
   }
 
@@ -180,7 +180,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
     return interaction.reply(content);
   }
 
-  validCommandChannel(interaction: Message | ChatInputCommandInteraction, cmd: Command, replyied: {res: boolean}) {
+  validCommandChannel(interaction: Message | ChatInputCommandInteraction, cmd: Command, replyied: { res: boolean }) {
     if (this.#isDM(interaction.channel)) {
       if (cmd.dm) return true;
       replyied.res = true;
@@ -193,7 +193,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
       return false;
     }
     if (
-      (interaction.guild && interaction.guild.id == clappybot.guild_id) ||
+      (interaction.guild && interaction.guild.id == this.clappybot.guild_id) ||
       cmd.any_guild
     )
       return true;
@@ -211,7 +211,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
       ) {
         if (replyied.res) break;
         if (await this.has_permissions(interaction, this._list[i].permissions))
-          this._list[i].parse(interaction, command_name, args);
+          this._list[i].parse(interaction, command_name, args, this.getContext());
         else
           this.#reply(
             interaction,

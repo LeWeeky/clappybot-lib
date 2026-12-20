@@ -17,14 +17,14 @@
  */
 
 import { get_invites_data } from "../libraries/fetching/invites.js";
-import { clappybot } from "../main.js";
 
 export const name = "inviteCreate";
 /**
  * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import("discord.js").Invite} invite 
  */
-export async function listen(invite) {
+export async function listen(clappybot, invite) {
   if (invite.guild && invite.guild.id == clappybot.guild_id) {
     clappybot.swap["invites"] = get_invites_data(invite.guild);
   }

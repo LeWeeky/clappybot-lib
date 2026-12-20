@@ -1,4 +1,6 @@
+import type { ContextProps } from "./context.interface.js";
+
 export interface TaskProps {
-    start: () => void,
-    stop: () => void
+    start: (context: ContextProps) => void,
+    stop: (context: ContextProps) => void
 }

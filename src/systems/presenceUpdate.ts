@@ -19,6 +19,7 @@
 import type { Presence } from "discord.js";
 import type { PresenceProps } from "../interfaces/presence.interface.js";
 import { AActions, AAction } from "./abstracts/actions.js";
+import type { ClappyBot } from "../main.js";
 
 const config = {
   title: "presenceUpdate",
@@ -36,8 +37,8 @@ const config = {
 };
 
 export class PresencesUpdate extends AActions<PresenceProps, PresenceUpdate, typeof PresenceUpdate> {
-  constructor() {
-    super(PresenceUpdate, config);
+  constructor(clappybot: ClappyBot) {
+    super(PresenceUpdate, config, clappybot);
   }
 
   async has_conditions([old_presence, new_presence]: [Presence, Presence], conditions: Function[] | undefined) {
@@ -52,6 +53,7 @@ export class PresencesUpdate extends AActions<PresenceProps, PresenceUpdate, typ
   }
 
   async scan(old_presence: Presence, new_presence: Presence) {
+    // TODO add a filter for guilds and bots
     for (let i in this._list) {
       {
         if (
@@ -62,7 +64,7 @@ export class PresencesUpdate extends AActions<PresenceProps, PresenceUpdate, typ
           ))
         ) {
           try {
-            this._list[i].parse(old_presence, new_presence);
+            this._list[i].parse(old_presence, new_presence, this.getContext());
           } catch (error) {
             console.error(this._list[i], error);
           }

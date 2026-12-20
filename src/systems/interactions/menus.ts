@@ -19,6 +19,7 @@
 import type { AnySelectMenuInteraction } from "discord.js";
 import { AInteractions, AInteraction } from "../abstracts/interactions.js";
 import type { InteractionProps } from "../../interfaces/interaction.interface.js";
+import type { ClappyBot } from "../../main.js";
 
 const config = {
   title: "menu",
@@ -29,8 +30,8 @@ const config = {
 };
 
 export class Menus extends AInteractions<AnySelectMenuInteraction, Menu, typeof Menu> {
-  constructor() {
-    super(Menu, config);
+  constructor(clappybot: ClappyBot) {
+    super(Menu, config, clappybot);
   }
 }
 

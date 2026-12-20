@@ -16,7 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
 import { AEvents, AEvent } from "../abstracts/events.js";
 const config = {
   title: "ChannelDelete",
@@ -39,18 +38,22 @@ const config = {
  * @extends {AEvents<ChannelFields, ChannelDelete, typeof ChannelDelete>}
  */
 export default class ChannelsDelete extends AEvents {
-  constructor() {
-    super(ChannelDelete, config);
+  /**
+   * 
+   * @param {import("../../main.js").ClappyBot} clappybot 
+   */
+  constructor(clappybot) {
+    super(ChannelDelete, config, clappybot);
   }
 
   /**
-	 *
-	 * @param {import("discord.js").GuildChannel} channel
-	 */
+   *
+   * @param {import("discord.js").GuildChannel} channel
+   */
   async scan(channel) {
     for (let i in this._list) {
-      if (channel.guild.id == clappybot.guild_id || this._list[i].any_guild)
-        this._list[i].parse(channel);
+      if (channel.guild.id == this.clappybot.guild_id || this._list[i].any_guild)
+        this._list[i].parse(channel, this.getContext());
     }
   }
 }

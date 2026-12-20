@@ -16,7 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
 import { AEvents, AEvent } from "../abstracts/events.js";
 const config = {
 	"title": "ChannelUpdate",
@@ -38,11 +37,13 @@ const config = {
 /**
  * @extends {AEvents<ChannelFields, ChannelUpdate, typeof ChannelUpdate>}
  */
-export default class ChannelsUpdate extends AEvents
-{
-	constructor()
-	{
-		super(ChannelUpdate, config)
+export default class ChannelsUpdate extends AEvents {
+	/**
+	 * 
+	 * @param {import("../../main.js").ClappyBot} clappybot 
+	 */
+	constructor(clappybot) {
+		super(ChannelUpdate, config, clappybot)
 	}
 
 	/**
@@ -50,25 +51,21 @@ export default class ChannelsUpdate extends AEvents
 	 * @param {import("discord.js").GuildChannel} old_channel
 	 * @param {import("discord.js").GuildChannel} new_channel
 	 */
-	async scan(old_channel, new_channel)
-	{
-		for (let i in this._list)
-		{
-			if (old_channel.guild.id == clappybot.guild_id || this._list[i].any_guild)
-				this._list[i].parse(old_channel, new_channel)
+	async scan(old_channel, new_channel) {
+		for (let i in this._list) {
+			if (old_channel.guild.id == this.clappybot.guild_id || this._list[i].any_guild)
+				this._list[i].parse(old_channel, new_channel, this.getContext());
 		}
 	}
 }
 
-class ChannelUpdate extends AEvent
-{
+class ChannelUpdate extends AEvent {
 	/**
 	 * 
 	 * @param {ChannelFields} event_handler Informations du nouveau message
 	 * @param {string} file_path
 	 */
-	constructor(event_handler, file_path)
-	{
+	constructor(event_handler, file_path) {
 		super(event_handler, file_path)
 	}
 }

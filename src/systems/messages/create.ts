@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { ClappyBot } from "../../main.js";
 import { AUniqueStateMessages, AMessage } from "../abstracts/messages.js";
 
 const config = {
@@ -29,8 +30,8 @@ const config = {
 };
 
 export class MessagesCreate extends AUniqueStateMessages {
-  constructor() {
-    super(AMessage, config);
+  constructor(clappybot: ClappyBot) {
+    super(AMessage, config, clappybot);
   }
 }
 

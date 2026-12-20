@@ -17,21 +17,19 @@
  */
 
 import { REST, Routes } from "discord.js";
-import { clappybot } from "../../main.js";
-import { system } from "../system.js";
 
 /** @typedef {import("discord.js").ClientUser} ReadyDiscordClient */
 
 /**
- *
+ * @param {import("../../main.js").ClappyBot} clappybot 
  * @param {REST | null} rest
  */
-async function buildGlobalCommands(rest = null) {
+async function buildGlobalCommands(clappybot, rest = null) {
   if (!rest) rest = new REST().setToken(process.env.TOKEN || "");
 
   try {
     console.log(
-      `Reloading ${system.commands.commands_builder.global_cmds.length} global (/) commands...`,
+      `Reloading ${clappybot.system.commands.commands_builder.global_cmds.length} global (/) commands...`,
     );
 
     const data =
@@ -41,7 +39,7 @@ async function buildGlobalCommands(rest = null) {
             /** @type {ReadyDiscordClient} */(clappybot.bot.user).id
           ),
           {
-            body: system.commands.commands_builder.global_cmds,
+            body: clappybot.system.commands.commands_builder.global_cmds,
           },
         )
       );
@@ -55,17 +53,17 @@ async function buildGlobalCommands(rest = null) {
 }
 
 /**
- *
+ * @param {import("../../main.js").ClappyBot} clappybot 
  * @param {REST | null} rest
  */
-async function buildGuildCommands(rest = null) {
+async function buildGuildCommands(clappybot, rest = null) {
   if (!clappybot.guild_id)
     return;
   if (!rest) rest = new REST().setToken(process.env.TOKEN || "");
 
   try {
     console.log(
-      `Reloading ${system.commands.commands_builder.guild_cmds.length} guild (/) commands...`,
+      `Reloading ${clappybot.system.commands.commands_builder.guild_cmds.length} guild (/) commands...`,
     );
 
     const data =
@@ -75,7 +73,7 @@ async function buildGuildCommands(rest = null) {
             /** @type {ReadyDiscordClient} */(clappybot.bot.user).id,
             clappybot.guild_id,
           ),
-          { body: system.commands.commands_builder.guild_cmds },
+          { body: clappybot.system.commands.commands_builder.guild_cmds },
         )
       );
 
@@ -85,9 +83,13 @@ async function buildGuildCommands(rest = null) {
   }
 }
 
-export default async function build_commands() {
+/**
+ * 
+ * @param {import("../../main.js").ClappyBot} clappybot 
+ */
+export default async function buildCommands(clappybot) {
   const rest = new REST().setToken(process.env.TOKEN || "");
 
-  buildGlobalCommands(rest);
-  buildGuildCommands(rest);
+  buildGlobalCommands(clappybot, rest);
+  buildGuildCommands(clappybot, rest);
 }

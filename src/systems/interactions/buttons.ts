@@ -19,6 +19,7 @@
 import type { ButtonInteraction } from "discord.js";
 import type { InteractionProps } from "../../interfaces/interaction.interface.js";
 import { AInteractions, AInteraction } from "../abstracts/interactions.js";
+import { ClappyBot } from "../../main.js";
 
 const config = {
 	"title": "button",
@@ -29,8 +30,8 @@ const config = {
 }
 
 export class Buttons extends AInteractions<ButtonInteraction, Button, typeof Button> {
-	constructor() {
-		super(Button, config)
+	constructor(clappybot: ClappyBot) {
+		super(Button, config, clappybot)
 	}
 }
 

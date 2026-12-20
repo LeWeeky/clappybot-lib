@@ -16,14 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { system } from "../systems/system.js";
-
 export const name = "voiceStateUpdate";
 /**
- * 
+ * @param {import("../main.js").ClappyBot} clappybot 
  * @param {import("discord.js").VoiceState} old_state 
  * @param {import("discord.js").VoiceState} new_state 
  */
-export async function listen(old_state, new_state) {
-  system.voicesStateUpdate.scan(old_state, new_state);
+export async function listen(clappybot, old_state, new_state) {
+  clappybot.system.voicesStateUpdate.scan(old_state, new_state);
 }

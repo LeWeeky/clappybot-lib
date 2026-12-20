@@ -16,7 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
 import { AEvents, AEvent } from "../abstracts/events.js";
 
 const config = {
@@ -45,8 +44,12 @@ const config = {
  * @extends {AEvents<MembersUpdateFields, MemberUpdate, typeof MemberUpdate>}
  */
 export class MembersUpdate extends AEvents {
-  constructor() {
-    super(MemberUpdate, config);
+  /**
+   * 
+   * @param {import("../../main.js").ClappyBot} clappybot 
+   */
+  constructor(clappybot) {
+    super(MemberUpdate, config, clappybot);
   }
 
   /**
@@ -58,9 +61,9 @@ export class MembersUpdate extends AEvents {
     for (let i in this._list) {
       if (
         (!new_member.user.bot || this._list[i].allow_bots) &&
-        (old_member.guild.id == clappybot.guild_id || this._list[i].any_guild)
+        (old_member.guild.id == this.clappybot.guild_id || this._list[i].any_guild)
       ) {
-        this._list[i].parse(old_member, new_member);
+        this._list[i].parse(old_member, new_member, this.getContext());
       }
     }
   }

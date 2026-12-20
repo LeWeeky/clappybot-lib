@@ -16,14 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { system } from "../systems/system.js";
-
 export const name = "guildMemberUpdate";
 /**
  * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import('discord.js').GuildMember} old_member 
  * @param {import('discord.js').GuildMember} new_member 
  */
-export async function listen(old_member, new_member) {
-  system.members_update.scan(old_member, new_member);
+export async function listen(clappybot, old_member, new_member) {
+  clappybot.system.members_update.scan(old_member, new_member);
 }

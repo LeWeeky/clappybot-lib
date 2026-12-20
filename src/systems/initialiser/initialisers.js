@@ -17,7 +17,6 @@
  */
 
 import { readdirSync, statSync } from "fs";
-import { clappybot } from "../../main.js";
 import { importFile } from "../../libraries/import_file.js";
 
 /**
@@ -25,12 +24,24 @@ import { importFile } from "../../libraries/import_file.js";
  * Will be removed in future versions
  */
 export default class Initialisers {
-  constructor() {}
+  /**
+   * 
+   * @type {import("../../main.js").ClappyBot} clappybot 
+   */
+  clappybot;
+
+  /**
+   * 
+   * @param {import("../../main.js").ClappyBot} clappybot
+   */
+  constructor(clappybot) {
+    this.clappybot = clappybot;
+  }
 
   destroy() {}
 
   async load() {
-    const connection = clappybot.database?.connect();
+    const connection = this.clappybot.database?.connect();
     const list = [];
 
     for (const module of readdirSync("./sources/modules")) {
@@ -45,7 +56,7 @@ export default class Initialisers {
               file_path,
             );
             if (initialiser.init_module)
-              list.push(initialiser.init_module(connection));
+              list.push(initialiser.init_module(connection, { clappybot: this.clappybot }));
             else console.warn(file_path, "method init_module is missing");
           }
         }
@@ -53,7 +64,7 @@ export default class Initialisers {
     }
 
     for (let i = 0; i < list.length; i++) await list[i];
-    clappybot.database?.break();
+    this.clappybot.database?.break();
     console.log(`${list.length} initialisers have been loaded.`);
     if (list.length > 0) {
       console.info(

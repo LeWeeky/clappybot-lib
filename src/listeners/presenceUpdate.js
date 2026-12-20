@@ -16,17 +16,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../main.js";
-import { system } from "../systems/system.js";
-
 export const name = "presenceUpdate";
 /**
  * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import("discord.js").Presence} old_presence 
  * @param {import("discord.js").Presence} new_presence 
  * @returns 
  */
-export async function listen(old_presence, new_presence) {
+export async function listen(clappybot, old_presence, new_presence) {
   if (
     !new_presence.guild?.id ||
     new_presence.guild.id != clappybot.guild_id ||
@@ -34,5 +32,5 @@ export async function listen(old_presence, new_presence) {
   )
     return;
 
-  system.presencesUpdate.scan(old_presence, new_presence);
+  clappybot.system.presencesUpdate.scan(old_presence, new_presence);
 }

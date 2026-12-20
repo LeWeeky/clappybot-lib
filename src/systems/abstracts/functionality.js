@@ -25,6 +25,11 @@ import { importFile } from "../../libraries/import_file.js";
  */
 export class AFunctionalities {
   /**
+   * @type {import("../../main.js").ClappyBot}
+   */
+  clappybot;
+
+  /**
    * @typedef {new (...args: any[]) => AFunctionality} T
    */
 
@@ -49,11 +54,13 @@ export class AFunctionalities {
    *  @param {{"title": string, "descriptior"?: string,
    * 	direct_names?: string[], shared_folder?: boolean,
    * 	"extension": string, "folder": string, "addons": string }} config
+   *  @param {import("../../main.js").ClappyBot} clappybot
    */
-  constructor(type, config) {
+  constructor(type, config, clappybot) {
     this._type = type;
     this._list = [];
     this._config = config;
+    this.clappybot = clappybot;
   }
 
   /**
@@ -173,6 +180,16 @@ export class AFunctionalities {
   async reload() {
     this.destroy();
     await this.load();
+  }
+
+  /**
+   * 
+   * @returns {import("../../interfaces/context.interface.js").ContextProps}
+   */
+  getContext() {
+    return {
+      clappybot: this.clappybot,
+    };
   }
 }
 

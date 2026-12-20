@@ -16,9 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
-
-export function get_guilds_number() {
+/**
+ * 
+ * @param {import("../../main.js").ClappyBot} clappybot 
+ * @returns 
+ */
+export function get_guilds_number(clappybot) {
   let count = 0;
 
   clappybot.bot.guilds.cache.forEach((_guild) => {
@@ -28,13 +31,14 @@ export function get_guilds_number() {
 }
 
 /**
- * 
+ * @param {import("../../main.js").ClappyBot} clappybot 
  * @param {import("discord.js").GuildMember} member 
  * @param {string} content 
  * @param {{[key: string]: any} | null} target // TODO define type for target
  * @returns 
  */
 export default async function replaceByVariables(
+  clappybot,
   member,
   content,
   target = null,
@@ -90,7 +94,7 @@ export default async function replaceByVariables(
   }
 
   while (["{servers}"].some((s) => content.includes(s))) {
-    content = content.replace("{servers}", get_guilds_number().toString());
+    content = content.replace("{servers}", get_guilds_number(clappybot).toString());
   }
 
   while (["{users}"].some((s) => content.includes(s))) {

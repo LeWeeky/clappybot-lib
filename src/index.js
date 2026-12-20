@@ -1,4 +1,4 @@
-export { clappybot } from "./main.js";
+export { ClappyBot } from "./main.js";
 
 export { default as DiscordClient } from "./libraries/client.js";
 export { default as Colors } from "./libraries/colors.js";
@@ -30,9 +30,6 @@ export {
 export { default as isImage } from "./libraries/informations/is_image.js";
 export { default as isDomainName } from "./libraries/informations/is_domain_name.js";
 export { default as isSendable } from "./libraries/informations/is_sendable.js";
-
-export { default as isOwner } from "./libraries/permissions/bot_owner.js";
-export { system } from "./systems/system.js";
 
 export { default as User } from "./libraries/fetching/users.js";
 

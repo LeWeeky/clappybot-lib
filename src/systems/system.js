@@ -39,6 +39,7 @@ import VoicesStateUpdate from "./voicesStateUpdate.js";
 
 export class System {
   /**
+   * @deprecated
    * @type {Initialisers}
    */
   initialisers;
@@ -133,26 +134,30 @@ export class System {
    */
   voicesStateUpdate;
 
-  constructor() {
-    this.initialisers = new Initialisers();
-    this.commands = new Commands();
-    this.messageCreate = new MessagesCreate();
-    this.messageDelete = new MessagesDelete();
-    this.messageUpdate = new MessagesUpdate();
-    this.buttons = new Buttons();
-    this.modals = new Modals();
-    this.menus = new Menus();
-    this.reactions_add = new ReactionsAdd();
-    this.reactions_remove = new ReactionsRemove();
-    this.members_update = new MembersUpdate();
-    this.members_add = new MembersAdd();
-    this.members_remove = new MembersRemove();
-    this.tasks = new Tasks();
-    this.presencesUpdate = new PresencesUpdate();
-    this.channelsCreate = new ChannelsCreate();
-    this.channelsDelete = new ChannelsDelete();
-    this.channelsUpdate = new ChannelsUpdate();
-    this.voicesStateUpdate = new VoicesStateUpdate();
+  /**
+   * 
+   * @param {import("../main.js").ClappyBot} clappybot 
+   */
+  constructor(clappybot) {
+    this.initialisers = new Initialisers(clappybot);
+    this.tasks = new Tasks(clappybot);
+    this.commands = new Commands(clappybot);
+    this.messageCreate = new MessagesCreate(clappybot);
+    this.messageDelete = new MessagesDelete(clappybot);
+    this.messageUpdate = new MessagesUpdate(clappybot);
+    this.buttons = new Buttons(clappybot);
+    this.modals = new Modals(clappybot);
+    this.menus = new Menus(clappybot);
+    this.reactions_add = new ReactionsAdd(clappybot);
+    this.reactions_remove = new ReactionsRemove(clappybot);
+    this.members_update = new MembersUpdate(clappybot);
+    this.members_add = new MembersAdd(clappybot);
+    this.members_remove = new MembersRemove(clappybot);
+    this.presencesUpdate = new PresencesUpdate(clappybot);
+    this.channelsCreate = new ChannelsCreate(clappybot);
+    this.channelsDelete = new ChannelsDelete(clappybot);
+    this.channelsUpdate = new ChannelsUpdate(clappybot);
+    this.voicesStateUpdate = new VoicesStateUpdate(clappybot);
   }
 
   async init() {
@@ -165,6 +170,7 @@ export class System {
       }
 
       await this.initialisers.load();
+      await this.tasks.load();
       await this.commands.load();
       await this.messageCreate.load();
       await this.messageDelete.load();
@@ -177,7 +183,6 @@ export class System {
       await this.members_update.load();
       await this.members_add.load();
       await this.members_remove.load();
-      await this.tasks.load();
       await this.presencesUpdate.load();
       await this.channelsCreate.load();
       await this.channelsDelete.load();
@@ -190,6 +195,7 @@ export class System {
 
   async reload() {
     await this.initialisers.reload();
+    await this.tasks.reload();
     await this.commands.reload();
     await this.messageCreate.reload();
     await this.messageDelete.reload();
@@ -202,7 +208,6 @@ export class System {
     await this.members_update.reload();
     await this.members_add.reload();
     await this.members_remove.reload();
-    await this.tasks.reload();
     await this.presencesUpdate.reload();
     await this.channelsCreate.reload();
     await this.channelsDelete.reload();
@@ -210,5 +215,3 @@ export class System {
     await this.voicesStateUpdate.reload();
   }
 }
-
-export const system = new System();

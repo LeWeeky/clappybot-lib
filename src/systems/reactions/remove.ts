@@ -16,15 +16,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
+import type { ClappyBot } from "../../main.js";
+import { AReactions } from "../abstracts/reactions.js";
 
-/**
- * 
- * @param {import('discord.js').GuildMember} member 
- * @returns 
- */
-export default function isOwner(member) {
-  return (
-    clappybot.owner_id === member.id || member.id === process.env.AUTHOR_ID
-  );
+const config = {
+  title: "reactionRemove",
+  descriptior: undefined,
+  extension: "remove.js",
+  folder: "reactions",
+  addons: "reactions",
+};
+
+export class ReactionsRemove extends AReactions {
+  constructor(clappybot: ClappyBot) {
+    super(config, clappybot);
+  }
 }
+

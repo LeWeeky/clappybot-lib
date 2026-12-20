@@ -18,7 +18,7 @@
 
 import type { MessageReaction, User } from "discord.js";
 import type { ReactionProps } from "../../interfaces/reaction.interface.js";
-import { clappybot } from "../../main.js";
+import { ClappyBot } from "../../main.js";
 import { AAction, AActions } from "./actions.js";
 import type { ConfigFields } from "../../interfaces/abstracts/config.interface.js";
 
@@ -28,8 +28,8 @@ type AConstructor<T extends AReaction> = new (
 ) => T;
 
 export class AReactions extends AActions<ReactionProps, AReaction, AConstructor<AReaction>> {
-	constructor(config: ConfigFields) {
-		super(AReaction, config)
+	constructor(config: ConfigFields, clappybot: ClappyBot) {
+		super(AReaction, config, clappybot)
 	}
 
 	async has_conditions([reaction, user]: [MessageReaction, User], conditions: Function[] | undefined) {
@@ -48,7 +48,7 @@ export class AReactions extends AActions<ReactionProps, AReaction, AConstructor<
 		if (this.isDM(reaction.message.channel) && action.dm)
 			return (true);
 		if (reaction.message.guild &&
-			(reaction.message.guild.id == clappybot.guild_id
+			(reaction.message.guild.id == this.clappybot.guild_id
 				|| action.any_guild))
 			return (true);
 		return (false);
@@ -59,7 +59,7 @@ export class AReactions extends AActions<ReactionProps, AReaction, AConstructor<
 			if (this.validChannel(reaction, this._list[i])) {
 				if (!this._list[i].conditions || await this.has_conditions([reaction, user], this._list[i].conditions)) {
 					try {
-						this._list[i].parse(reaction, user);
+						this._list[i].parse(reaction, user, this.getContext());
 					}
 					catch (error) {
 						console.error(this._list[i], error);

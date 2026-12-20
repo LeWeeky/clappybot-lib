@@ -19,23 +19,19 @@
 import { MessageFlags, type Interaction } from "discord.js";
 import { AActions, AAction } from "./actions.js";
 import type { InteractionProps } from "../../interfaces/interaction.interface.js";
+import type { ClappyBot } from "../../main.js";
+import type { ConfigFields } from "../../interfaces/abstracts/config.interface.js";
 
 export class AInteractions<InteractionType extends Interaction, T extends AInteraction, C extends new (...args: any[]) => T> extends AActions<InteractionProps<InteractionType>, T, C> {
-  /** Constructor
-   *  @param {C} type
-   *  @param {{"title": string, "descriptior": string | undefined,
-   * 	direct_names?: string[] | undefined,
-   * 	"extension": string, "folder": string, "addons": string }} config
-   */
-  constructor(type: C, config) {
-    super(type, config);
+  constructor(type: C, config: ConfigFields, clappybot: ClappyBot) {
+    super(type, config, clappybot);
   }
 
   /**
    * @param {*} interaction
    * @param {Function[] | undefined} permissions
    */
-  async has_permissions(interaction, permissions) {
+  async has_permissions(interaction: InteractionType, permissions: Function[] | undefined) {
     let i = 0;
 
     if (!permissions || permissions.length == 0) return true;
@@ -92,7 +88,7 @@ export class AInteractions<InteractionType extends Interaction, T extends AInter
             await this.has_permissions(interaction, this._list[i].permissions)
           ) {
             try {
-              this._list[i].parse(interaction);
+              this._list[i].parse(interaction, this.getContext());
             } catch (error) {
               console.error(interaction.customId, error);
             }

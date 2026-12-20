@@ -38,8 +38,9 @@ import Migrations from "./systems/migrations.js";
 import chalk from "chalk";
 import Models from "./systems/models.js";
 import { importFile } from "./libraries/import_file.js";
+import { System } from "./systems/system.js";
 
-class ClappyBot {
+export class ClappyBot {
   /**
    * The bot instance, used to access the discord.js client
    */
@@ -95,15 +96,17 @@ class ClappyBot {
    */
   prefix: string;
 
-  // TODO check if needed
   /**
+   * @deprecated this method is deprecated and need a review
    * The swap object, used to store data between files
    */
   swap: Record<string, any>;
 
-  constructor() {
+  system: System;
+
+  constructor(bot?: DiscordClient | Client) {
     dotenv.config({ path: ".env", override: true });
-    this.bot = new DiscordClient();
+    this.bot = bot || new DiscordClient();
     this.databases = new DataBaseWrapper();
     this.guild_id = null;
     this.owner_id = null;
@@ -113,40 +116,39 @@ class ClappyBot {
     this.prefix = "+";
     this.swap = {};
     this.config = new Config();
+    this.system = new System(this);
+    this._init();
   }
 
-  /**
-   * Initialize the bot, connect to the database and login to Discord
-   */
-  async init(bot?: DiscordClient | Client) {
-    if (!bot) bot = this.bot;
+  login(token: string | undefined = process.env.TOKEN ) {
+    if (!token || token.length == 0) {
+      this.critical("Token not found ...");
+      process.exitCode = 2;
+      return ;
+    }
+    this.bot.login(token);
+  }
+
+  private async _init() {
     this.databases.add(getMainDatabaseDriver(), "main");
     this.databases.add(getCacheDatabaseDriver(), "cache");
-    if (!process.env.TOKEN || process.env.TOKEN.length == 0) {
-      this.critical("Token not found ...");
-      process.exit(2);
-    }
-    bot.login(process.env.TOKEN);
+
     for (const file of readdirSync(import.meta.dirname + "/listeners")) {
       if (!file.endsWith(".js")) continue;
       const event = await importFile(`${import.meta.dirname}/listeners/${file}`);
-      bot.on(event.name, (...args) => {
+      this.bot.on(event.name, (...args) => {
         if (!event.listen) {
           this.warning(`Event ${event.name} has no listen method`);
           return;
         }
-        if (event.name == "ready") event.listen(bot);
-        else event.listen(...args);
+        event.listen(this, ...args);
       });
     }
-  }
 
-  async new(bot: DiscordClient | Client) {
-    this.bot = bot;
     if (process.env.SERVICE_ID) this.id = process.env.SERVICE_ID;
     else this.id = "EMPTY";
 
-    const main_db = clappybot.databases.select("main");
+    const main_db = this.databases.select("main");
 
     if (main_db) {
       this.database = main_db;
@@ -169,7 +171,7 @@ class ClappyBot {
       process.exit(127);
     }
 
-    const cache_db = clappybot.databases.select("cache");
+    const cache_db = this.databases.select("cache");
     if (cache_db) {
       this.cache = cache_db;
       RebootMessage.use(cache_db);
@@ -188,10 +190,10 @@ class ClappyBot {
       process.exit(127);
     }
 
-    this.owner_id = await getOwnerId(process.env.SERVICE_ID || "AZERTYx");
-
+    this.owner_id = await getOwnerId(process.env.SERVICE_ID || "AZERTY");
     this.ready = true;
 
+    this.system.init();
     return this;
   }
 
@@ -244,5 +246,3 @@ class ClappyBot {
     return members;
   }
 }
-
-export const clappybot = new ClappyBot();

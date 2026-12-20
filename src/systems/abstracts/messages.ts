@@ -19,7 +19,7 @@
 import type { Message } from "discord.js";
 import type { ActionProps } from "../../interfaces/abstracts/action.interface.js";
 import type { MessageProps } from "../../interfaces/message.interface.js";
-import { clappybot } from "../../main.js";
+import { ClappyBot } from "../../main.js";
 import { AActions, AAction } from "./actions.js";
 import type { ConfigFields } from "../../interfaces/abstracts/config.interface.js";
 
@@ -29,8 +29,8 @@ export type AConstructor<T extends AMessage> = new (
 ) => T;
 
 export class AMessages<T extends AMessage = AMessage> extends AActions<MessageProps, T, AConstructor<T>> {
-  constructor(type: AConstructor<T>, config: ConfigFields) {
-    super(type, config);
+  constructor(type: AConstructor<T>, config: ConfigFields, clappybot: ClappyBot) {
+    super(type, config, clappybot);
   }
 
   async has_conditions(message: Message, conditions: Function[] | undefined) {
@@ -49,7 +49,7 @@ export class AMessages<T extends AMessage = AMessage> extends AActions<MessagePr
     if (this.isDM(message.channel) && action.dm) return true;
     if (
       message.guild &&
-      (message.guild.id == clappybot.guild_id || action.any_guild)
+      (message.guild.id == this.clappybot.guild_id || action.any_guild)
     )
       return true;
     return false;
@@ -70,7 +70,7 @@ export class AUniqueStateMessages extends AMessages {
         this.validChannel(message, this._list[i])
       ) {
         if (await this.has_conditions(message, this._list[i].conditions)) {
-          this._list[i].parse(message);
+          this._list[i].parse(message, this.getContext());
         }
       }
     }

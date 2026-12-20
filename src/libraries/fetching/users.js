@@ -16,8 +16,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
-
 /**
  * @deprecated
  */
@@ -54,8 +52,9 @@ export default class User {
    *
    * @param {{
    * username?: string, avatarURL?: string, tag?: string, id?: string, avatarSize?: number, displayAvatarURL?: Function}} user
+   * @param {import("discord.js").Client} client
    */
-  constructor(user = { avatarSize: 512 }) {
+  constructor(client, user = { avatarSize: 512 }) {
     this.name = user.username;
     this.username = user.username;
     this.tag = user.tag;
@@ -63,7 +62,7 @@ export default class User {
     this.avatarSize = user.avatarSize;
     this.instance = null;
 
-    this.bot = clappybot.bot;
+    this.bot = client;
 
     if (user.avatarURL && typeof user.avatarURL == "string")
       this.avatarURL = user.avatarURL;
@@ -171,8 +170,6 @@ export default class User {
       this.tag = user.tag;
       this.id = user.id;
       this.avatarSize = user.avatarSize;
-
-      this.bot = clappybot.bot;
 
       if (user.avatarURL && typeof user.avatarURL == "string")
         this.avatarURL = user.avatarURL;

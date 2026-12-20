@@ -16,10 +16,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
-
+/**
+ * @deprecated this class is deprecated and need a review
+ */
 export default class Emoji {
-  constructor() {}
+  /**
+   * 
+   * @param {import("../../main.js").ClappyBot} clappybot 
+   */
+  constructor(clappybot) {
+    this.clappybot = clappybot;
+  }
 
   get_data() {
     if (this.id) return { name: this.name, id: this.id };
@@ -37,13 +44,13 @@ export default class Emoji {
    * @returns {import("discord.js").GuildEmoji | undefined | false}
    */
   #fetch(id = String()) {
-    const emoji = clappybot.bot.emojis.cache.get(id);
+    const emoji = this.clappybot.bot.emojis.cache.get(id);
 
     if (emoji) {
       this.id = emoji.id;
       if (emoji.animated) this.name = `<a:${emoji.name}:${emoji.id}>`;
       else this.name = `<:${emoji.name}:${emoji.id}>`;
-      return clappybot.bot.emojis.cache.get(id);
+      return this.clappybot.bot.emojis.cache.get(id);
     }
     return false;
   }

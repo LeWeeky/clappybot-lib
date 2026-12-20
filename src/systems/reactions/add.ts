@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { ClappyBot } from "../../main.js";
 import { AReactions } from "../abstracts/reactions.js";
 
 const config = {
@@ -27,7 +28,7 @@ const config = {
 };
 
 export class ReactionsAdd extends AReactions {
-  constructor() {
-    super(config);
+  constructor(clappybot: ClappyBot) {
+    super(config, clappybot);
   }
 }

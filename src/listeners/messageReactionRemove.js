@@ -16,14 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { system } from "../systems/system.js";
-
 export const name = "messageReactionRemove";
 /**
  * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import("discord.js").MessageReaction} reaction 
  * @param {import("discord.js").User} user 
  */
-export async function listen(reaction, user) {
-  system.reactions_remove.scan(reaction, user);
+export async function listen(clappybot, reaction, user) {
+  clappybot.system.reactions_remove.scan(reaction, user);
 }

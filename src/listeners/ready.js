@@ -16,9 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../main.js";
-import { system } from "../systems/system.js";
-import build_commands from "../systems/interactions/slashBuilder.js";
+import buildCommands from "../systems/interactions/slashBuilder.js";
 import { get_invites_data } from "../libraries/fetching/invites.js";
 import RebootMessage from "../models/RebootMessage.js";
 
@@ -54,20 +52,18 @@ function printReadyMessage(bot) {
       ":" +
       date.getSeconds() +
       "] -> " +
-      bot.user.tag +
+      bot.user.username +
       " started",
   );
 }
 
 export const name = "clientReady";
 /**
- *
- * @param {import('discord.js').Client<true>} bot
+ * 
+ * @param {import("../main.js").ClappyBot} clappybot
  */
-export async function listen(bot) {
-  await clappybot.new(bot);
-  await system.init();
-  await build_commands();
+export async function listen(clappybot) {
+  await buildCommands(clappybot);
 
   {
     const guild = clappybot.getGuild();
@@ -76,7 +72,7 @@ export async function listen(bot) {
     }
   }
 
-  printReadyMessage(bot);
+  printReadyMessage(/** @type {import('discord.js').Client<true>} */ (clappybot.bot));
 
   const reboot_messages = await RebootMessage.all();
 
@@ -87,7 +83,7 @@ export async function listen(bot) {
 
       if (!reboot_message.guild_id || !reboot_message.channel_id)
         continue;
-      const guild = bot.guilds.cache.get(reboot_message.guild_id);
+      const guild = clappybot.bot.guilds.cache.get(reboot_message.guild_id);
       if (guild) {
         const channel = guild.channels.cache.get(reboot_message.channel_id);
         if (channel && channel.isSendable())

@@ -18,7 +18,6 @@
 
 import { ChannelType } from "discord.js";
 import { AEvents, AEvent } from "./events.js";
-import { clappybot } from "../../main.js";
 
 /**
  * @typedef {{
@@ -48,9 +47,10 @@ export class AActions extends AEvents {
    *  @param {{"title": string, "descriptior"?: string,
    * 	direct_names?: string[], shared_folder?: boolean,
    * 	"extension": string, "folder": string, "addons": string }} config
+   *  @param {import("../../main.js").ClappyBot} clappybot
    */
-  constructor(type, config) {
-    super(type, config);
+  constructor(type, config, clappybot) {
+    super(type, config, clappybot);
   }
 
   /**
@@ -74,7 +74,7 @@ export class AActions extends AEvents {
     if (this.isDM(interaction.channel) && action.dm) return true;
     if (
       interaction.guild &&
-      (interaction.guild.id == clappybot.guild_id || action.any_guild)
+      (interaction.guild.id == this.clappybot.guild_id || action.any_guild)
     )
       return true;
     return false;

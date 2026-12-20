@@ -16,14 +16,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { clappybot } from "../../main.js";
-
 /**
- * @deprecated
+ * @deprecated this class is deprecated and need a review
  */
 export default class Roles {
-  constructor(guild = clappybot.getGuild()) {
-    this.guild = /** @type {import("discord.js").Guild} */ (guild);
+
+  /**
+   * @param {import("discord.js").Guild} guild
+   */
+  constructor(guild) {
+    this.guild = (guild);
   }
 
   /**

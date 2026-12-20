@@ -19,6 +19,7 @@
 import type { Message } from "discord.js";
 import type { MessageUpdateProps } from "../../interfaces/message.interface.js";
 import { AMessages, AMessage } from "../abstracts/messages.js";
+import type { ClappyBot } from "../../main.js";
 
 const config = {
   title: "messageUpdate",
@@ -31,8 +32,8 @@ const config = {
 };
 
 export class MessagesUpdate extends AMessages<MessageUpdate> {
-  constructor() {
-    super(MessageUpdate, config);
+  constructor(clappybot: ClappyBot) {
+    super(MessageUpdate, config, clappybot);
   }
 
   async scan(old_message: Message, new_message: Message) {
@@ -43,7 +44,7 @@ export class MessagesUpdate extends AMessages<MessageUpdate> {
         this.validChannel(old_message, this._list[i])
       ) {
         if (await this.has_conditions(new_message, this._list[i].conditions)) {
-          this._list[i].parse(old_message, new_message);
+          this._list[i].parse(old_message, new_message, this.getContext());
         }
       }
     }

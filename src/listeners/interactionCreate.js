@@ -17,18 +17,18 @@
  */
 
 import { MessageFlags } from "discord.js";
-import { system } from "../systems/system.js";
 
 export const name = "interactionCreate";
 /**
- *
+ * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import('discord.js').ChatInputCommandInteraction} interaction
  * @returns
  */
-export async function listen(interaction) {
+export async function listen(clappybot, interaction) {
   if (interaction.isCommand()) {
     const { commandName } = interaction;
-    if (!(await system.commands.scan(interaction, commandName, []))) {
+    if (!(await clappybot.system.commands.scan(interaction, commandName, []))) {
       const interaction_reply = /** @type {any} */ (interaction.reply.bind(interaction));
       interaction_reply({
         content: "Sorry but, this command is not available in private messages.",
@@ -36,7 +36,7 @@ export async function listen(interaction) {
       });
     }
   }
-  if (interaction.isButton()) system.buttons.scan(interaction);
-  if (interaction.isAnySelectMenu()) system.menus.scan(interaction);
-  else if (interaction.isModalSubmit()) system.modals.scan(interaction);
+  if (interaction.isButton()) clappybot.system.buttons.scan(interaction);
+  if (interaction.isAnySelectMenu()) clappybot.system.menus.scan(interaction);
+  else if (interaction.isModalSubmit()) clappybot.system.modals.scan(interaction);
 }

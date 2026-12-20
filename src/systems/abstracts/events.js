@@ -36,9 +36,10 @@ export class AEvents extends AFunctionalities {
    *  @param {{"title": string, "descriptior"?: string,
    * 	direct_names?: string[], shared_folder?: boolean,
    * 	"extension": string, "folder": string, "addons": string }} config
+   *  @param {import("../../main.js").ClappyBot} clappybot
    */
-  constructor(type, config) {
-    super(type, config);
+  constructor(type, config, clappybot) {
+    super(type, config, clappybot);
   }
 
   /**

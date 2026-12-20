@@ -16,7 +16,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { ContextProps } from "../interfaces/context.interface.js";
 import type { TaskProps } from "../interfaces/task.interface.js";
+import type { ClappyBot } from "../main.js";
 import { AFunctionality, AFunctionalities } from "./abstracts/functionality.js";
 
 const config = {
@@ -30,22 +32,22 @@ const config = {
 };
 
 export class Tasks extends AFunctionalities<Task, typeof Task> {
-  constructor() {
-    super(Task, config);
+  constructor(clappybot: ClappyBot) {
+    super(Task, config, clappybot);
   }
 
   /**
    * Supprime toutes les commandes
    */
   destroy() {
-    for (let i = 0; i < this._list.length; i++) this._list[i].stop();
+    for (let i = 0; i < this._list.length; i++) this._list[i].stop(this.getContext());
     super.destroy();
   }
 
   async load() {
     await super.load();
 
-    for (let i = 0; i < this._list.length; i++) this._list[i].start();
+    for (let i = 0; i < this._list.length; i++) this._list[i].start(this.getContext());
   }
 
   async reload() {
@@ -67,8 +69,8 @@ export class Tasks extends AFunctionalities<Task, typeof Task> {
 }
 
 export class Task extends AFunctionality {
-  start: () => void;
-  stop: () => void;
+  start: (context: ContextProps) => void;
+  stop: (context: ContextProps) => void;
 
   constructor(task: TaskProps, file_path: string) {
     super(file_path);

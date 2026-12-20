@@ -19,9 +19,10 @@
 export const name = "guildBanAdd";
 /**
  * 
+ * @param {import("../main.js").ClappyBot} _clappybot 
  * @param {import('discord.js').Guild} _guild 
  * @param {import('discord.js').User} _user 
  */
-export async function listen(_guild, _user) {
+export async function listen(_clappybot, _guild, _user) {
   // TODO handle the event and check if it's user and not member
 }

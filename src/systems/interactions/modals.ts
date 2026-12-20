@@ -19,6 +19,7 @@
 import type { ModalSubmitInteraction } from "discord.js";
 import { AInteractions, AInteraction } from "../abstracts/interactions.js";
 import type { InteractionProps } from "../../interfaces/interaction.interface.js";
+import type { ClappyBot } from "../../main.js";
 
 const config = {
   title: "modal",
@@ -29,8 +30,8 @@ const config = {
 };
 
 export class Modals extends AInteractions<ModalSubmitInteraction, Modal, typeof Modal> {
-  constructor() {
-    super(Modal, config);
+  constructor(clappybot: ClappyBot) {
+    super(Modal, config, clappybot);
   }
 }
 

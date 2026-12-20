@@ -17,17 +17,16 @@
  */
 
 import split from "../libraries/formating/split.js";
-import { clappybot } from "../main.js";
 import isStaff from "../libraries/permissions/guild_staff.js";
-import { system } from "../systems/system.js";
 
 export const name = "messageCreate";
 /**
- *
+ * 
+ * @param {import("../main.js").ClappyBot} clappybot
  * @param {import('discord.js').Message} message
  * @returns
  */
-export async function listen(message) {
+export async function listen(clappybot, message) {
   const prefix = clappybot.prefix;
 
   let command_name;
@@ -38,8 +37,8 @@ export async function listen(message) {
     args = args.slice(1, args.length);
   }
 
-  if (command_name) system.commands.scan(message, command_name, args);
-  system.messageCreate.scan(message);
+  if (command_name) clappybot.system.commands.scan(message, command_name, args);
+  clappybot.system.messageCreate.scan(message);
 
   if (
     message.member &&

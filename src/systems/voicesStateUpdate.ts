@@ -18,7 +18,7 @@
 
 import type { VoiceState } from "discord.js";
 import type { VoiceStateProps } from "../interfaces/voice_state.interface.js";
-import { clappybot } from "../main.js";
+import { ClappyBot } from "../main.js";
 import { AEvents, AEvent } from "./abstracts/events.js";
 
 const config = {
@@ -32,17 +32,17 @@ const config = {
 };
 
 export default class VoicesStateUpdate extends AEvents<VoiceStateProps, VoiceStateUpdate, typeof VoiceStateUpdate> {
-  constructor() {
-    super(VoiceStateUpdate, config);
+  constructor(clappybot: ClappyBot) {
+    super(VoiceStateUpdate, config, clappybot);
   }
 
   async scan(old_state: VoiceState, new_state: VoiceState) {
     for (let i in this._list) {
       if (
         this._list[i] &&
-        (old_state.guild?.id == clappybot.guild_id || this._list[i].any_guild)
+        (old_state.guild?.id == this.clappybot.guild_id || this._list[i].any_guild)
       ) {
-        this._list[i].parse(old_state, new_state);
+        this._list[i].parse(old_state, new_state, this.getContext());
       }
     }
   }

@@ -16,19 +16,21 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { AReactions } from "../abstracts/reactions.js";
+import type { ClappyBot } from "../../main.js";
+import { AUniqueStateMessages, AMessage } from "../abstracts/messages.js";
 
 const config = {
-  title: "reactionRemove",
+  title: "messageDelete",
   descriptior: undefined,
-  extension: "remove.js",
-  folder: "reactions",
-  addons: "reactions",
+  direct_names: ["messageDelete", "messagesDelete"],
+  shared_folder: true,
+  extension: "delete.js",
+  folder: "messages",
+  addons: "messages/delete",
 };
 
-export class ReactionsRemove extends AReactions {
-  constructor() {
-    super(config);
+export class MessagesDelete extends AUniqueStateMessages {
+  constructor(clappybot: ClappyBot) {
+    super(AMessage, config, clappybot);
   }
 }
-
