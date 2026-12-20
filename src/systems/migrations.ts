@@ -41,17 +41,31 @@ export default class Migrations {
   }
 
   async import(fileName: string, migrationPath: string) {
-    if (fileName.endsWith(".js") || fileName.endsWith(".ts")) {
-      const version = fileName.split("_")[0];
-      const migration = (await importFile(migrationPath))
-        .default as typeof AMigration;
-
-      if (!this._migrations[migration.target])
-        this._migrations[migration.target] = [];
-      this._migrations[migration.target].push({ version, migration });
-      return true;
+    if (
+      (!fileName.endsWith(".js") && !fileName.endsWith(".ts")) ||
+      /\.d\.(?:ts|mts|cts)$/.test(fileName)
+    ) {
+      return false;
     }
-    return false;
+
+    const version = fileName.split("_")[0];
+    const migration = (await importFile(migrationPath))
+      .default as typeof AMigration | undefined;
+
+    if (typeof migration !== "function") {
+      throw new Error(`Migration "${migrationPath}" has no default class export.`);
+    }
+    if (typeof migration.target !== "string" || !migration.target.trim()) {
+      throw new Error(`Migration "${migrationPath}" must define a non-empty target.`);
+    }
+    if (!migration.name) {
+      throw new Error(`Migration "${migrationPath}" must have a class name.`);
+    }
+
+    if (!this._migrations[migration.target])
+      this._migrations[migration.target] = [];
+    this._migrations[migration.target].push({ version, migration });
+    return true;
   }
 
   private async _loadModuleMigrations() {
@@ -126,7 +140,7 @@ export default class Migrations {
         const id = `${target}:${migration.version}`;
 
         if (!executed.has(id)) {
-          this._warn(target, id);
+          this._warn(target, migration.migration.name);
           found = true;
         }
       }
@@ -196,10 +210,10 @@ export default class Migrations {
     return count;
   }
 
-  private _warn(target: string, id: string) {
+  private _warn(target: string, name: string, id: string) {
     console.warn(
       chalk.yellow(
-        `You have pending migrations for target ${target}: ${id}.`,
+        `You have pending migrations for target ${target}: ${name} - ${id}.`,
       ));
   }
 }

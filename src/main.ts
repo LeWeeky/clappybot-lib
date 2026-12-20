@@ -105,9 +105,9 @@ export class ClappyBot {
 
   system: System;
 
-  constructor(bot?: DiscordClient | Client) {
+  constructor(props?: { bot?: DiscordClient | Client, modules?: Module[] }) {
     dotenv.config({ path: ".env", override: true });
-    this.bot = bot || new DiscordClient();
+    this.bot = props?.bot || new DiscordClient();
     this.databases = new DataBaseWrapper();
     this.guild_id = null;
     this.owner_id = null;
@@ -118,6 +118,8 @@ export class ClappyBot {
     this.swap = {};
     this.config = new Config();
     this.system = new System(this);
+    if (props?.modules && props?.modules.length > 0)
+      this.registerModules(props.modules);
     this._init();
   }
 

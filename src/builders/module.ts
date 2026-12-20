@@ -2,6 +2,14 @@ import type { ModuleProps } from "../interfaces/module.interface.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { System } from "../systems/system.js";
+import {
+    copyFileSync,
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    readdirSync,
+    statSync,
+} from "node:fs";
 
 export class Module {
     public readonly name: string;
@@ -17,6 +25,8 @@ export class Module {
     }
 
     async load(system: System) {
+        this._generateMigrations();
+
         try {
             await Promise.all([
                 system.tasks.loadModule(this.root),
@@ -40,6 +50,58 @@ export class Module {
             ]);
         } catch (error) {
             console.error(error);
+        }
+    }
+
+    private _generateMigrations() {
+        const sourcePath = path.join(this.root, "migrations");
+        if (!existsSync(sourcePath)) return;
+
+        const destinationPath = path.resolve(process.cwd(), "migrations");
+        const moduleName = encodeURIComponent(this.name);
+        const migrations = readdirSync(sourcePath, { withFileTypes: true })
+            .filter(
+                (entry) =>
+                    entry.isFile() &&
+                    /\.(js|ts)$/.test(entry.name) &&
+                    !/\.d\.(?:ts|mts|cts)$/.test(entry.name),
+            )
+            .sort((a, b) => a.name.localeCompare(b.name));
+
+        if (migrations.length === 0) return;
+
+        mkdirSync(destinationPath, { recursive: true });
+
+        for (const migration of migrations) {
+            const separator = migration.name.indexOf("_");
+            if (separator <= 0 || separator === migration.name.length - 1) {
+                throw new Error(
+                    `Invalid migration filename "${migration.name}" in module "${this.name}". Expected "<version>_<name>.js" or "<version>_<name>.ts".`,
+                );
+            }
+
+            const destinationName = [
+                migration.name.slice(0, separator),
+                moduleName,
+                migration.name.slice(separator + 1),
+            ].join("_");
+            const sourceFile = path.join(sourcePath, migration.name);
+            const destinationFile = path.join(destinationPath, destinationName);
+
+            if (existsSync(destinationFile)) {
+                if (statSync(destinationFile).isDirectory()) {
+                    throw new Error(
+                        `Cannot create migration "${destinationName}", a dir already exists.`,
+                    );
+                }
+                if (!readFileSync(sourceFile).equals(readFileSync(destinationFile))) {
+                    throw new Error(
+                        `Migration "${destinationName}" already exists with different contents. Existing module migrations are not overwritten.`,
+                    );
+                }
+                continue;
+            }
+            copyFileSync(sourceFile, destinationFile);
         }
     }
 }
