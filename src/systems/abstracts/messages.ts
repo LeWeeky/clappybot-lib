@@ -49,7 +49,7 @@ export class AMessages<T extends AMessage = AMessage> extends AActions<MessagePr
     if (this.isDM(message.channel) && action.dm) return true;
     if (
       message.guild &&
-      (message.guild.id == this.clappybot.guild_id || action.any_guild)
+      (message.guild.id == this._clappybot.guild_id || action.any_guild)
     )
       return true;
     return false;

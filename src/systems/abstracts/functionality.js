@@ -27,11 +27,7 @@ export class AFunctionalities {
   /**
    * @type {import("../../main.js").ClappyBot}
    */
-  clappybot;
-
-  /**
-   * @typedef {new (...args: any[]) => AFunctionality} T
-   */
+  _clappybot;
 
   /** Liste de commandes
    *  @type {T[]}
@@ -60,7 +56,7 @@ export class AFunctionalities {
     this._type = type;
     this._list = [];
     this._config = config;
-    this.clappybot = clappybot;
+    this._clappybot = clappybot;
   }
 
   /**
@@ -93,7 +89,7 @@ export class AFunctionalities {
    *
    * @param {string} path
    */
-  async #load_dir(path) {
+  async #loadDir(path) {
     const extention = this.#getExtension();
     for (const file_name of readdirSync(path)) {
       if (file_name.endsWith(extention)) {
@@ -153,22 +149,30 @@ export class AFunctionalities {
     }
   }
 
+  /**
+   * 
+   * @param {string} modulePath 
+   */
+  async loadModule(modulePath) {
+    for (const file_name of readdirSync(modulePath)) {
+      if (file_name == this._config.folder) {
+        await this.#loadDir(`${modulePath}/${file_name}`);
+      } else if (this.isDirectFile(file_name)) {
+        const file_path = `${modulePath}/${file_name}`;
+        const file = await importFile(file_path);
+        const handler = file.default ? file.default : file;
+        this.add(handler, file_path);
+      }
+    }
+  }
+
   async load() {
     for (const module of readdirSync("./sources/modules")) {
       if (
         !module.startsWith(".") &&
         statSync(`./sources/modules/${module}`).isDirectory()
       ) {
-        for (const file_name of readdirSync(`./sources/modules/${module}`)) {
-          if (file_name == this._config.folder) {
-            await this.#load_dir(`${process.cwd()}/sources/modules/${module}/${file_name}`);
-          } else if (this.isDirectFile(file_name)) {
-            const file_path = `${process.cwd()}/sources/modules/${module}/${file_name}`;
-            const file = await importFile(file_path);
-            const handler = file.default ? file.default : file;
-            this.add(handler, file_path);
-          }
-        }
+        this.loadModule(`${process.cwd()}/sources/modules/${module}`);
       }
     };
     await this.load_addon();
@@ -188,7 +192,7 @@ export class AFunctionalities {
    */
   getContext() {
     return {
-      clappybot: this.clappybot,
+      clappybot: this._clappybot,
     };
   }
 }

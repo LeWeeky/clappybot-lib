@@ -48,7 +48,7 @@ export class AReactions extends AActions<ReactionProps, AReaction, AConstructor<
 		if (this.isDM(reaction.message.channel) && action.dm)
 			return (true);
 		if (reaction.message.guild &&
-			(reaction.message.guild.id == this.clappybot.guild_id
+			(reaction.message.guild.id == this._clappybot.guild_id
 				|| action.any_guild))
 			return (true);
 		return (false);

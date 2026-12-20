@@ -52,7 +52,7 @@ export default class ChannelsDelete extends AEvents {
    */
   async scan(channel) {
     for (let i in this._list) {
-      if (channel.guild.id == this.clappybot.guild_id || this._list[i].any_guild)
+      if (channel.guild.id == this._clappybot.guild_id || this._list[i].any_guild)
         this._list[i].parse(channel, this.getContext());
     }
   }

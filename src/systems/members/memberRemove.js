@@ -61,7 +61,7 @@ export class MembersRemove extends AEvents {
     for (let i in this._list) {
       if (
         (!member.user.bot || this._list[i].allow_bots) &&
-        (member.guild.id == this.clappybot.guild_id || this._list[i].any_guild)
+        (member.guild.id == this._clappybot.guild_id || this._list[i].any_guild)
       ) {
         this._list[i].parse(member, this.getContext());
       }

@@ -74,7 +74,7 @@ export class AActions extends AEvents {
     if (this.isDM(interaction.channel) && action.dm) return true;
     if (
       interaction.guild &&
-      (interaction.guild.id == this.clappybot.guild_id || action.any_guild)
+      (interaction.guild.id == this._clappybot.guild_id || action.any_guild)
     )
       return true;
     return false;

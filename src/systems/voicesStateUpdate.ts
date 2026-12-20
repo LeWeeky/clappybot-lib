@@ -40,7 +40,7 @@ export default class VoicesStateUpdate extends AEvents<VoiceStateProps, VoiceSta
     for (let i in this._list) {
       if (
         this._list[i] &&
-        (old_state.guild?.id == this.clappybot.guild_id || this._list[i].any_guild)
+        (old_state.guild?.id == this._clappybot.guild_id || this._list[i].any_guild)
       ) {
         this._list[i].parse(old_state, new_state, this.getContext());
       }

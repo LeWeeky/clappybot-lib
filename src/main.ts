@@ -39,6 +39,7 @@ import chalk from "chalk";
 import Models from "./systems/models.js";
 import { importFile } from "./libraries/import_file.js";
 import { System } from "./systems/system.js";
+import type { Module } from "./builders/module.js";
 
 export class ClappyBot {
   /**
@@ -120,11 +121,11 @@ export class ClappyBot {
     this._init();
   }
 
-  login(token: string | undefined = process.env.TOKEN ) {
+  login(token: string | undefined = process.env.TOKEN) {
     if (!token || token.length == 0) {
       this.critical("Token not found ...");
       process.exitCode = 2;
-      return ;
+      return;
     }
     this.bot.login(token);
   }
@@ -244,5 +245,15 @@ export class ClappyBot {
     }
 
     return members;
+  }
+
+  async registerModule(module: Module) {
+    await module.load(this.system);
+    return this;
+  }
+
+  async registerModules(modules: Module[]) {
+    await Promise.all(modules.map(async (module) => await this.registerModule(module)));
+    return this;
   }
 }

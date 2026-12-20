@@ -58,7 +58,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
     return false;
   }
 
-  async #load_dir(path: string) {
+  async #loadDir(path: string) {
     for (const file_name of readdirSync(path)) {
       if (file_name.endsWith(".js") || file_name.endsWith(".ts")) {
         const file_path = `${path}/${file_name}`;
@@ -116,7 +116,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
       ) {
         for (const file_name of readdirSync(`./sources/modules/${module}`)) {
           if (file_name == config.folder) {
-            await this.#load_dir(
+            await this.#loadDir(
               `${process.cwd()}/sources/modules/${module}/${config.folder}`,
             );
           } else if (
@@ -193,7 +193,7 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
       return false;
     }
     if (
-      (interaction.guild && interaction.guild.id == this.clappybot.guild_id) ||
+      (interaction.guild && interaction.guild.id == this._clappybot.guild_id) ||
       cmd.any_guild
     )
       return true;

@@ -53,7 +53,7 @@ export default class ChannelsUpdate extends AEvents {
 	 */
 	async scan(old_channel, new_channel) {
 		for (let i in this._list) {
-			if (old_channel.guild.id == this.clappybot.guild_id || this._list[i].any_guild)
+			if (old_channel.guild.id == this._clappybot.guild_id || this._list[i].any_guild)
 				this._list[i].parse(old_channel, new_channel, this.getContext());
 		}
 	}

@@ -28,20 +28,20 @@ export default class Initialisers {
    * 
    * @type {import("../../main.js").ClappyBot} clappybot 
    */
-  clappybot;
+  _clappybot;
 
   /**
    * 
    * @param {import("../../main.js").ClappyBot} clappybot
    */
   constructor(clappybot) {
-    this.clappybot = clappybot;
+    this._clappybot = clappybot;
   }
 
   destroy() {}
 
   async load() {
-    const connection = this.clappybot.database?.connect();
+    const connection = this._clappybot.database?.connect();
     const list = [];
 
     for (const module of readdirSync("./sources/modules")) {
@@ -56,7 +56,7 @@ export default class Initialisers {
               file_path,
             );
             if (initialiser.init_module)
-              list.push(initialiser.init_module(connection, { clappybot: this.clappybot }));
+              list.push(initialiser.init_module(connection, { clappybot: this._clappybot }));
             else console.warn(file_path, "method init_module is missing");
           }
         }
@@ -64,7 +64,7 @@ export default class Initialisers {
     }
 
     for (let i = 0; i < list.length; i++) await list[i];
-    this.clappybot.database?.break();
+    this._clappybot.database?.break();
     console.log(`${list.length} initialisers have been loaded.`);
     if (list.length > 0) {
       console.info(

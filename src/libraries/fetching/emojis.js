@@ -21,11 +21,16 @@
  */
 export default class Emoji {
   /**
+   * @type {import("../../main.js").ClappyBot} 
+   */
+  _clappybot;
+  
+  /**
    * 
    * @param {import("../../main.js").ClappyBot} clappybot 
    */
   constructor(clappybot) {
-    this.clappybot = clappybot;
+    this._clappybot = clappybot;
   }
 
   get_data() {
@@ -44,13 +49,13 @@ export default class Emoji {
    * @returns {import("discord.js").GuildEmoji | undefined | false}
    */
   #fetch(id = String()) {
-    const emoji = this.clappybot.bot.emojis.cache.get(id);
+    const emoji = this._clappybot.bot.emojis.cache.get(id);
 
     if (emoji) {
       this.id = emoji.id;
       if (emoji.animated) this.name = `<a:${emoji.name}:${emoji.id}>`;
       else this.name = `<:${emoji.name}:${emoji.id}>`;
-      return this.clappybot.bot.emojis.cache.get(id);
+      return this._clappybot.bot.emojis.cache.get(id);
     }
     return false;
   }
