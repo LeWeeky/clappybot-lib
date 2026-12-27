@@ -22,7 +22,7 @@ export const name = "interactionCreate";
 /**
  * 
  * @param {import("../main.js").ClappyBot} clappybot
- * @param {import('discord.js').ChatInputCommandInteraction} interaction
+ * @param {import('discord.js').ChatInputCommandInteraction<"cached">} interaction
  * @returns
  */
 export async function listen(clappybot, interaction) {

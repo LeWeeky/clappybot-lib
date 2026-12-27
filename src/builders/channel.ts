@@ -19,7 +19,7 @@
 import { MissingMethod } from './missing_props.js';
 import type { ChannelProps, ChannelUpdateProps } from '../interfaces/channel.interface.js';
 
-export function buildChannel(channel: ChannelProps | ChannelUpdateProps) {
+export function buildChannelEventHandler(channel: ChannelProps | ChannelUpdateProps) {
     if (!channel.parse)
         MissingMethod("Channel", "parse");
     return (channel)

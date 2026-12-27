@@ -1,6 +1,6 @@
 /**
  * ClappyBot - A powerful framework for bot developers
- * Copyright (C) 2019–2025 LeWeeky
+ * Copyright (C) 2019–2026 LeWeeky
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,16 +20,16 @@ import type { Message } from "discord.js";
 import type { ActionProps } from "../../interfaces/abstracts/action.interface.js";
 import type { MessageProps } from "../../interfaces/message.interface.js";
 import { ClappyBot } from "../../main.js";
-import { AActions, AAction } from "./actions.js";
+import { AActions, AAction, type ActionFields } from "./actions.js";
 import type { ConfigFields } from "../../interfaces/abstracts/config.interface.js";
 
-export type AConstructor<T extends AMessage> = new (
-  fields: MessageProps,
+export type AConstructor<TConstructor extends AAction, TFields extends ActionFields> = new (
+  fields: TFields,
   file_path: string
-) => T;
+) => TConstructor;
 
-export class AMessages<T extends AMessage = AMessage> extends AActions<MessageProps, T, AConstructor<T>> {
-  constructor(type: AConstructor<T>, config: ConfigFields, clappybot: ClappyBot) {
+export class AMessages<TConstructor extends AAction = AMessage, TFields extends ActionFields = MessageProps> extends AActions<TFields, TConstructor, AConstructor<TConstructor, TFields>> {
+  constructor(type: AConstructor<TConstructor, TFields>, config: ConfigFields, clappybot: ClappyBot) {
     super(type, config, clappybot);
   }
 

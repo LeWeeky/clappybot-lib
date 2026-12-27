@@ -19,7 +19,7 @@
 import type { ReactionProps, ReactionWithConditionsProps, ReactionWithNameProps } from '../interfaces/reaction.interface.js';
 import { MissingMethod } from './missing_props.js';
 
-export function buildReaction(reaction: ReactionProps) {
+export function buildReactionEventHandler(reaction: ReactionProps) {
     if (!(reaction as ReactionWithNameProps).name && !(reaction as ReactionWithConditionsProps).conditions) {
         throw new Error(`Reaction requires either a name or conditions`);
     }

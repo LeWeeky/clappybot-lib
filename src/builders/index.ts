@@ -1,28 +1,29 @@
-import { buildCommand } from './command.js';
-import { buildInteraction, buildButtonInteraction, buildCommandInteraction, buildMenuInteraction, buildModalInteraction } from './interaction.js';
-import { buildReaction } from './reaction.js';
-import { buildMember } from './member.js';
-import { buildMessage } from './message.js';
-import { buildChannel } from './channel.js';
+import { buildLegacyCommandEventHandler, buildSlashCommandEventHandler } from './command.js';
+import { buildInteractionEventHandler, buildButtonInteractionEventHandler, buildMenuInteractionEventHandler, buildModalInteractionEventHandler } from './interaction.js';
+import { buildReactionEventHandler } from './reaction.js';
+import { buildMemberEventHandler } from './member.js';
+import { buildMessageEventHandler, buildMessageUpdateEventHandler } from './message.js';
+import { buildChannelEventHandler } from './channel.js';
 import { buildTask } from './task.js';
-import { buildPresence } from './presence.js';
-import { buildVoiceState } from './voice_state.js';
+import { buildPresenceEventHandler } from './presence.js';
+import { buildVoiceStateEventHandler } from './voice_state.js';
 import { buildModule } from './module.js';
 
 export {
-    buildCommand,
-    buildInteraction,
-    buildCommandInteraction,
-    buildButtonInteraction,
-    buildMenuInteraction,
-    buildModalInteraction,
-    buildMember,
-    buildReaction,
-    buildMessage,
-    buildChannel,
+    buildLegacyCommandEventHandler,
+    buildInteractionEventHandler,
+    buildSlashCommandEventHandler,
+    buildButtonInteractionEventHandler,
+    buildMenuInteractionEventHandler,
+    buildModalInteractionEventHandler,
+    buildMemberEventHandler,
+    buildReactionEventHandler,
+    buildMessageEventHandler,
+    buildMessageUpdateEventHandler,
+    buildChannelEventHandler,
     buildTask,
-    buildPresence,
-    buildVoiceState,
+    buildPresenceEventHandler,
+    buildVoiceStateEventHandler,
     buildModule
 }
 
@@ -40,3 +41,4 @@ export type * from "../interfaces/task.interface.js";
 export type * from "../interfaces/presence.interface.js";
 export type * from "../interfaces/voice_state.interface.js";
 export type * from "../interfaces/module.interface.js";
+export type * from "../interfaces/context.interface.js";

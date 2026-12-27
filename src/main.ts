@@ -75,12 +75,12 @@ export class ClappyBot {
   /**
    * Shortcut to the main database, used for most of the bot's data
    */
-  database: ADriver | null = null;
+  database: ADriver;
 
   /**
    * Shortcut to the main database, used for most of the bot's data
    */
-  cache: ADriver | null = null;
+  cache: ADriver;
 
   /**
    * Start up status
@@ -105,10 +105,12 @@ export class ClappyBot {
 
   system: System;
 
-  constructor(props?: { bot?: DiscordClient | Client, modules?: Module[] }) {
+  constructor(props?: { bot?: DiscordClient | Client, modules?: Module[] } | undefined) {
     dotenv.config({ path: ".env", override: true });
     this.bot = props?.bot || new DiscordClient();
     this.databases = new DataBaseWrapper();
+    this.database = this.databases.add(getMainDatabaseDriver(), "main");
+    this.cache = this.databases.add(getCacheDatabaseDriver(), "cache");
     this.guild_id = null;
     this.owner_id = null;
     this.id = "abcde";
@@ -133,9 +135,6 @@ export class ClappyBot {
   }
 
   private async _init() {
-    this.databases.add(getMainDatabaseDriver(), "main");
-    this.databases.add(getCacheDatabaseDriver(), "cache");
-
     for (const file of readdirSync(import.meta.dirname + "/listeners")) {
       if (!file.endsWith(".js")) continue;
       const event = await importFile(`${import.meta.dirname}/listeners/${file}`);
@@ -151,40 +150,27 @@ export class ClappyBot {
     if (process.env.SERVICE_ID) this.id = process.env.SERVICE_ID;
     else this.id = "EMPTY";
 
-    const main_db = this.databases.select("main");
+    const models = new Models(this.database);
+    await models.load();
+    await models.init();
 
-    if (main_db) {
-      this.database = main_db;
-      const models = new Models(this.database!);
-      await models.load();
-      await models.init();
+    this.config =
+      (await Config.first()) ??
+      (await Config.create({
+        prefix: "+",
+        activity: 1,
+        twitch: "leweeky",
+      }));
 
-      this.config =
-        (await Config.first()) ??
-        (await Config.create({
-          prefix: "+",
-          activity: 1,
-          twitch: "leweeky",
-        }));
+    this.guild_id = this.config.guild_id;
+    this.prefix = this.config.prefix ?? "+";
 
-      this.guild_id = this.config.guild_id;
-      this.prefix = this.config.prefix ?? "+";
-    } else {
-      this.critical("clappybot.database can't be set !");
-      process.exit(127);
-    }
+    // TODO check if it's still needed
+    RebootMessage.use(this.cache);
+    RebootMessage.init();
 
-    const cache_db = this.databases.select("cache");
-    if (cache_db) {
-      this.cache = cache_db;
-      RebootMessage.use(cache_db);
-      RebootMessage.init();
-    } else {
-      this.critical("clappybot.cache can't be set !");
-      process.exit(127);
-    }
 
-    const migrations = new Migrations(main_db);
+    const migrations = new Migrations(this.database);
     await migrations.load();
     if (await migrations.checkup()) {
       this.critical(

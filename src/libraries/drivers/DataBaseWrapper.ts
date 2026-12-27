@@ -25,7 +25,7 @@ export default class DataBaseWrapper {
   constructor() {}
 
   add<T extends ADriver>(driver: T, name: string) {
-    this.#databases[name] = driver;
+    return (this.#databases[name] = driver);
   }
 
   remove(driver_name: string) {

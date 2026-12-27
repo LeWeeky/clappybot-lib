@@ -136,9 +136,16 @@ export class System {
 
   /**
    * 
+   * @type {import("../main.js").ClappyBot} clappybot 
+   */
+  clappybot;
+
+  /**
+   * 
    * @param {import("../main.js").ClappyBot} clappybot 
    */
   constructor(clappybot) {
+    this.clappybot = clappybot;
     this.initialisers = new Initialisers(clappybot);
     this.tasks = new Tasks(clappybot);
     this.commands = new Commands(clappybot);

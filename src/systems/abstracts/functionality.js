@@ -89,14 +89,23 @@ export class AFunctionalities {
    *
    * @param {string} path
    */
+  async #loadFile(path) {
+    if ((!/\.(js|ts)$/.test(path) || /\.d\.(?:ts|mts|cts)$/.test(path)))
+      return ;
+    const file = await importFile(path);
+    const handler = file.default ? file.default : file;
+    this.add(handler, path);
+  }
+
+  /**
+   *
+   * @param {string} path
+   */
   async #loadDir(path) {
     const extention = this.#getExtension();
     for (const file_name of readdirSync(path)) {
       if (file_name.endsWith(extention)) {
-        const file_path = `${path}/${file_name}`;
-        const file = await importFile(file_path);
-        const handler = file.default ? file.default : file;
-        this.add(handler, file_path);
+        await this.#loadFile(`${path}/${file_name}`);
       }
     }
   }
@@ -158,10 +167,7 @@ export class AFunctionalities {
       if (file_name == this._config.folder) {
         await this.#loadDir(`${modulePath}/${file_name}`);
       } else if (this.isDirectFile(file_name)) {
-        const file_path = `${modulePath}/${file_name}`;
-        const file = await importFile(file_path);
-        const handler = file.default ? file.default : file;
-        this.add(handler, file_path);
+        this.#loadFile(`${modulePath}/${file_name}`);
       }
     }
   }

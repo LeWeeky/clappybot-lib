@@ -20,7 +20,7 @@ import type { MemberProps, MemberUpdateProps } from "../interfaces/member.interf
 import { MissingMethod } from "./missing_props.js";
 
 
-export function buildMember(member: MemberProps | MemberUpdateProps) {
+export function buildMemberEventHandler(member: MemberProps | MemberUpdateProps) {
     if (!member.parse)
         MissingMethod("Member", "parse");
     return (member);

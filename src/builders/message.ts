@@ -19,8 +19,12 @@
 import type { MessageProps, MessageUpdateProps } from "../interfaces/message.interface.js";
 import { MissingMethod } from "./missing_props.js";
 
-export function buildMessage(message: MessageProps | MessageUpdateProps) {
+export function buildMessageEventHandler<T extends MessageProps | MessageUpdateProps = MessageProps>(message: T) {
     if (!message.parse)
         MissingMethod("Message", "parse");
     return (message);
+}
+
+export function buildMessageUpdateEventHandler(message: MessageUpdateProps) {
+    return (buildMessageEventHandler<MessageUpdateProps>(message));
 }

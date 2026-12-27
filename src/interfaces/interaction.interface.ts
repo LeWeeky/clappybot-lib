@@ -10,7 +10,7 @@ export interface InteractionWithCustomIdProps<T extends Interaction> {
 }
 
 export interface InteractionWithConditionsProps<T extends Interaction> {
-    conditions: Function[],
+    conditions: ((interaction: T) => boolean)[],
     permissions?: Function[],
     dm?: boolean
     any_guild?: boolean,

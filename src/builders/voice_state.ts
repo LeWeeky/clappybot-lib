@@ -19,7 +19,7 @@
 import type { VoiceStateProps } from "../interfaces/voice_state.interface.js";
 import { MissingMethod } from "./missing_props.js"
 
-export function buildVoiceState(state: VoiceStateProps) {
+export function buildVoiceStateEventHandler(state: VoiceStateProps) {
     if (!state.parse)
         MissingMethod("VoiceState", "parse");
     return (state)

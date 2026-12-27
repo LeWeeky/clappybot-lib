@@ -80,6 +80,7 @@ export const migrateCommand = new Command()
     await models.init();
     console.log(chalk.blue("Running database migrations..."));
     const migrations = await getMigrations(database);
+     console.log("migrations", migrations)
     if (await migrations.up())
       console.log(chalk.green("Database migrations completed successfully."));
     else

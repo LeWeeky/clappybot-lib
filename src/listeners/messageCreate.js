@@ -23,7 +23,7 @@ export const name = "messageCreate";
 /**
  * 
  * @param {import("../main.js").ClappyBot} clappybot
- * @param {import('discord.js').Message} message
+ * @param {import('discord.js').Message<true>} message
  * @returns
  */
 export async function listen(clappybot, message) {

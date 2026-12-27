@@ -16,11 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { AnySelectMenuInteraction, ButtonInteraction, ChatInputCommandInteraction, Interaction, ModalSubmitInteraction } from 'discord.js';
+import type { AnySelectMenuInteraction, ButtonInteraction, Interaction, ModalSubmitInteraction } from 'discord.js';
 import { MissingMethod } from './missing_props.js';
 import type { InteractionProps, InteractionWithConditionsProps, InteractionWithCustomIdProps } from '../interfaces/interaction.interface.js';
 
-export function buildInteraction<T extends Interaction>(interaction: InteractionProps<T>) {
+export function buildInteractionEventHandler<T extends Interaction>(interaction: InteractionProps<T>) {
     if (!(interaction as InteractionWithCustomIdProps<T>).customId
         && !(interaction as InteractionWithConditionsProps<T>).conditions) {
         throw new Error(`Interaction requires either a customId or conditions`);
@@ -30,18 +30,14 @@ export function buildInteraction<T extends Interaction>(interaction: Interaction
     return (interaction)
 }
 
-export function buildCommandInteraction(interaction: InteractionProps<ChatInputCommandInteraction>) {
-    return buildInteraction<ChatInputCommandInteraction>(interaction);
+export function buildButtonInteractionEventHandler(interaction: InteractionProps<ButtonInteraction>) {
+    return buildInteractionEventHandler<ButtonInteraction>(interaction);
 }
 
-export function buildButtonInteraction(interaction: InteractionProps<ButtonInteraction>) {
-    return buildInteraction<ButtonInteraction>(interaction);
+export function buildMenuInteractionEventHandler(interaction: InteractionProps<AnySelectMenuInteraction>) {
+    return buildInteractionEventHandler<AnySelectMenuInteraction>(interaction);
 }
 
-export function buildMenuInteraction(interaction: InteractionProps<AnySelectMenuInteraction>) {
-    return buildInteraction<AnySelectMenuInteraction>(interaction);
-}
-
-export function buildModalInteraction(interaction: InteractionProps<ModalSubmitInteraction>) {
-    return buildInteraction<ModalSubmitInteraction>(interaction);
+export function buildModalInteractionEventHandler(interaction: InteractionProps<ModalSubmitInteraction>) {
+    return buildInteractionEventHandler<ModalSubmitInteraction>(interaction);
 }

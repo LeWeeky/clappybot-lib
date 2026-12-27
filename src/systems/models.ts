@@ -33,10 +33,19 @@ export default class Models {
 
   async #loadDir(path: string) {
     for (const file of readdirSync(path)) {
-      if (file.endsWith(".js") || file.endsWith(".ts")) {
+      if (/\.(js|ts)$/.test(file) && !/\.d\.(?:ts|mts|cts)$/.test(file)) {
         const file_path = `${path}/${file}`;
-        const model = await importFile(file_path);
+        const imported = await importFile(file_path);
+        const model = imported.default ?? imported;
         this._list.push(model);
+      }
+    }
+  }
+
+  async loadModule(modulePath: string) {
+    for (const file_name of readdirSync(modulePath)) {
+      if (file_name == "models") {
+        await this.#loadDir(`${modulePath}/${file_name}`);
       }
     }
   }

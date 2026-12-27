@@ -1,6 +1,6 @@
 /**
  * ClappyBot - A powerful framework for bot developers
- * Copyright (C) 2019–2025 LeWeeky
+ * Copyright (C) 2019–2026 LeWeeky
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,7 +31,7 @@ const config = {
   addons: "messages/update",
 };
 
-export class MessagesUpdate extends AMessages<MessageUpdate> {
+export class MessagesUpdate extends AMessages<MessageUpdate, MessageUpdateProps> {
   constructor(clappybot: ClappyBot) {
     super(MessageUpdate, config, clappybot);
   }

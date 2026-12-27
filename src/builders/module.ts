@@ -10,6 +10,7 @@ import {
     readdirSync,
     statSync,
 } from "node:fs";
+import Models from "../systems/models.js";
 
 export class Module {
     public readonly name: string;
@@ -26,6 +27,10 @@ export class Module {
 
     async load(system: System) {
         this._generateMigrations();
+
+        const models = new Models(system.clappybot.database!);
+        await models.loadModule(this.root);
+        await models.init();
 
         try {
             await Promise.all([

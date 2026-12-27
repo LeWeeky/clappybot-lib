@@ -19,7 +19,7 @@
 import type { PresenceProps } from '../interfaces/presence.interface.js';
 import { MissingMethod } from './missing_props.js';
 
-export function buildPresence(presence: PresenceProps) {
+export function buildPresenceEventHandler(presence: PresenceProps) {
     if (!presence.parse)
         MissingMethod("Presence", "parse");
     return (presence)

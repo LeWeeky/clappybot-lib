@@ -16,13 +16,22 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { CommandProps } from '../interfaces/command.interface.js';
+import type { LegacyCommandProps, SlashCommandProps } from '../interfaces/command.interface.js';
 import { MissingField, MissingMethod } from './missing_props.js';
 
-export function buildCommand(command: CommandProps) {
+export function buildLegacyCommandEventHandler(command: LegacyCommandProps) {
     if (!command.name)
         MissingField("Command", "name");
     if (!command.parse)
         MissingMethod("Command", "parse");
+    command.legacy = true;
+    return (command)
+}
+
+export function buildSlashCommandEventHandler(command: SlashCommandProps) {
+    if (!command.parse)
+        MissingMethod("Command", "parse");
+    command.legacy = false;
+    command.name = command.builder.name;
     return (command)
 }

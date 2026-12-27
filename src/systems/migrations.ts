@@ -110,7 +110,7 @@ export default class Migrations {
         statSync(`./migrations/${migration_file}`).isFile()
       ) {
         const migrationPath = `${process.cwd()}/migrations/${migration_file}`;
-       if (await this.import(migration_file, migrationPath))
+        if (await this.import(migration_file, migrationPath))
           count++;
       }
     }
@@ -121,26 +121,29 @@ export default class Migrations {
     return count;
   }
 
-  async checkup() {
-    let found = false;
-
-    console.log("Checking for pending migrations...");
-
+  private async _getExecutedMigrations() {
     MigrationsTable.use(this._database);
 
     const executedMigrations = await MigrationsTable.all();
-    const executed = new Set(
+    return new Set(
       executedMigrations.map(
         (migration) => `${migration.target}:${migration.version}`
       )
     );
+  }
+
+  async checkup() {
+    console.log("Checking for pending migrations...");
+
+    let found = false;
+    const executedMigrations = await this._getExecutedMigrations();
 
     for (const [target, migrations] of Object.entries(this._migrations)) {
-      for (const migration of migrations) {
-        const id = `${target}:${migration.version}`;
+      for (const { version, migration } of migrations) {
+        const id = `${target}:${version}`;
 
-        if (!executed.has(id)) {
-          this._warn(target, migration.migration.name);
+        if (!executedMigrations.has(id)) {
+          this._warn(target, migration.name, id);
           found = true;
         }
       }
@@ -150,25 +153,23 @@ export default class Migrations {
   }
 
   async up() {
-    MigrationsTable.use(this._database);
     AMigration.use(this._database);
+    const executedMigrations = await this._getExecutedMigrations();
 
     let found: boolean = false;
     for (const [target, migrations] of Object.entries(this._migrations)) {
       console.log(`Processing migrations for target: ${target}`);
-      let last_migration = await MigrationsTable.firstBy({ target });
+
       for (const { version, migration } of migrations) {
-        if (!last_migration || version > last_migration.version) {
+         const id = `${target}:${version}`;
+        if (!executedMigrations.has(id)) {
           console.log(
             `Applying migration ${version} ${migration.name} for target ${target}`,
           );
+
           await migration.up();
-          if (!last_migration)
-            last_migration = await MigrationsTable.create({ target, version });
-          else {
-            last_migration.version = version;
-            await last_migration.save();
-          }
+          await MigrationsTable.create({ target, version });
+
           console.log(
             `Migration ${version} ${migration.name} for target ${target} has been applied.`,
           );

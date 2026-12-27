@@ -22,7 +22,7 @@ import SlashCommands from "./interactions/slashCmd.js";
 import { AAction, AActions } from "./abstracts/actions.js";
 import { importFile } from "../libraries/import_file.js";
 import { ClappyBot } from "../main.js";
-import type { CommandProps } from "../interfaces/command.interface.js";
+import type { CommandContextProps, CommandProps, CommandType } from "../interfaces/command.interface.js";
 
 const config = {
   title: "commands",
@@ -58,20 +58,33 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
     return false;
   }
 
+  async loadModule(modulePath: string) {
+    for (const file_name of readdirSync(modulePath)) {
+      if (file_name == this._config.folder)
+        await this.#loadDir(`${modulePath}/${file_name}`);
+      else if (this.isDirectFile(file_name))
+        this.#loadFile(`${modulePath}/${file_name}`);
+    }
+  }
+
+  async #loadFile(path: string) {
+    const file = await importFile(path);
+    const command = file.default ? file.default : file;
+
+    if (command.parse) {
+      this.add(command, path);
+      this.commands_builder.add(command);
+    } else console.warn(path, "method parse is missing");
+  }
+
   async #loadDir(path: string) {
     for (const file_name of readdirSync(path)) {
-      if (file_name.endsWith(".js") || file_name.endsWith(".ts")) {
-        const file_path = `${path}/${file_name}`;
-        const file = await importFile(file_path);
-        const command = file.default ? file.default : file;
-
-        if (command.parse) {
-          this.add(command, file_path);
-          this.commands_builder.add(command);
-        } else console.warn(file_path, "method parse is missing");
+      if (/\.(js|ts)$/.test(file_name) && !/\.d\.(?:ts|mts|cts)$/.test(file_name)) {
+        this.#loadFile(`${path}/${file_name}`)
       }
     }
   }
+
 
   /**
    * Historically useful in the legacy version
@@ -200,7 +213,23 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
     return false;
   }
 
-  async scan(interaction: Message | ChatInputCommandInteraction, command_name: string, args: string[]) {
+  private isMessage(interaction: CommandType): interaction is Message {
+    return !(interaction as ChatInputCommandInteraction<"cached">).options
+  }
+
+  private isSlashCommand(interaction: CommandType): interaction is ChatInputCommandInteraction<"cached"> {
+    return !!(interaction as ChatInputCommandInteraction<"cached">).options
+  }
+
+  getContext(): CommandContextProps {
+    return {
+      ...super.getContext(),
+      isMessage: this.isMessage,
+      isSlashCommand: this.isSlashCommand,
+    }
+  }
+
+  async scan(interaction: CommandType, command_name: string, args: string[]) {
     const replyied = { res: false };
 
     for (let i in this._list) {
@@ -210,6 +239,8 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
         this.validCommandChannel(interaction, this._list[i], replyied)
       ) {
         if (replyied.res) break;
+        if (this.isMessage(interaction) && !this._list[i].legacy)
+          return false;
         if (await this.has_permissions(interaction, this._list[i].permissions))
           this._list[i].parse(interaction, command_name, args, this.getContext());
         else
@@ -225,9 +256,10 @@ export class Commands extends AActions<CommandProps, Command, typeof Command> {
 }
 
 export class Command extends AAction {
-  name: string;
+  name?: string;
   alias: string[] = [];
   permissions?: Function[];
+  legacy: boolean;
 
   constructor(command: CommandProps, file_path: string) {
     super(command, file_path);
@@ -236,5 +268,6 @@ export class Command extends AAction {
     this.permissions = command.permissions;
     this.dm = command.dm;
     this.any_guild = command.any_guild;
+    this.legacy = !!command.legacy;
   }
 }
